@@ -1,0 +1,89 @@
+flowchart TD
+A[Inicio do App - Splash Auto Login] --> B{Sessao valida}
+B -- nao --> L[Login do Gestor Email e Senha]
+B -- sim --> C[Home Dashboard]
+L --> L1{Credenciais ok}
+L1 -- nao --> L2[Erro email ou senha invalidos]
+L1 -- sim --> C
+L2 --> L
+L --> LF[Reset de Senha]
+LF --> L
+
+C --> F0[Funcionarios]
+C --> R0[Reconhecimento]
+C --> H0[Registros]
+C --> S0[Configuracoes]
+C --> P0[Assinatura]
+
+F0 --> F1{Acao}
+F1 -- Cadastrar --> F2[Form nome cpf cargo email]
+F1 -- Ver Editar --> F3[Perfil do Funcionario]
+F1 -- Desativar Ativar --> F4[Confirmar]
+F1 -- Upload fotos --> U0[Upload de fotos]
+
+F2 --> F2v{Campos validos}
+F2v -- nao --> F2e[Erros inline]
+F2v -- sim --> F2s[Salvar funcionario]
+F2e --> F2
+F2s --> F0
+
+U0 --> U1{Qualidade ok}
+U1 -- nao --> Ue[Refazer com melhor luz]
+U1 -- sim --> U2[Associar ao funcionario]
+U2 --> U3{Embeddings gerados}
+U3 -- sim --> Us[Fotos salvas]
+U3 -- nao --> Uf[Tentar novamente]
+Uf --> U0
+Us --> F0
+
+R0 --> R1{Permissao da camera}
+R1 -- negada --> Re1[Instrucoes para liberar camera]
+R1 -- concedida --> R2[Preview com guias]
+R2 --> R3{Face detectada}
+R3 -- nao --> Re2[Ajustar posicao]
+R3 -- sim --> R4[Comparar com base da org]
+Re2 --> R2
+R4 --> R5{Confianca >= limiar}
+R5 -- sim --> R6[Identificado]
+R5 -- nao --> R7[Nao identificado]
+R6 --> R8[Registrar ponto tipo checkin checkout geoloc opcional]
+R8 --> R9[Registro salvo]
+R9 --> R0
+R7 --> R7a{Registro manual permitido}
+R7a -- sim --> RM[Registro manual selecionar funcionario justificativa]
+R7a -- nao --> R2
+RM --> RMv{Dados validos}
+RMv -- nao --> RMe[Erros inline]
+RMv -- sim --> RMs[Salvar manual review]
+RMe --> RM
+RMs --> R9
+
+H0 --> H1{Acao registros}
+H1 -- Exportar --> H2[Gerar CSV XLSX]
+H1 -- Ver detalhe --> H3[Detalhe com conf tipo local device]
+H3 --> H0
+H2 --> H0
+
+S0 --> S1{Salvar configuracoes}
+S1 -- ok --> S2[Salvo]
+S1 -- falha --> S3[Erro retry]
+S2 --> S0
+S3 --> S0
+
+P0 --> P1{Plano ativo}
+P1 -- nao --> P2[Checkout upgrade]
+P1 -- sim --> P3[Status ativo past due cancelado]
+P2 --> P4{Pagamento aprovado}
+P4 -- sim --> P5[Ativar recursos]
+P4 -- nao --> P6[Erro pagamento]
+P5 --> C
+P6 --> P2
+
+C -. excedeu limites do plano .-> W0{Dentro dos limites}
+W0 -- nao --> W1[Paywall com CTA upgrade]
+W0 -- sim --> C
+
+E0[Falha de rede ou API] --> E1[Retry]
+E1 --> E2{Conectou}
+E2 -- sim --> C
+E2 -- nao --> E1
